@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { Film, BarChart3, Heart, DollarSign, Camera } from 'lucide-react';
+import { Film, BarChart3, Heart, DollarSign, Camera, Shield, Sliders } from 'lucide-react';
 
 interface ScriptoriaLayoutProps {
   children: ReactNode;
@@ -13,7 +13,9 @@ const NAV_ITEMS = [
   { id: 'scenes', label: 'Scene Analysis', icon: BarChart3 },
   { id: 'emotions', label: 'Emotion Arc', icon: Heart },
   { id: 'budget', label: 'Budget', icon: DollarSign },
+  { id: 'risk', label: 'Risk Advisor', icon: Shield },
   { id: 'director', label: 'Director Mode', icon: Camera },
+  { id: 'whatif', label: 'What-If', icon: Sliders },
 ];
 
 export default function ScriptoriaLayout({ children, activeTab, onTabChange, hasAnalysis }: ScriptoriaLayoutProps) {
@@ -27,7 +29,7 @@ export default function ScriptoriaLayout({ children, activeTab, onTabChange, has
             <h1 className="text-xl font-display font-bold text-gradient-gold">SCRIPTORIA</h1>
           </div>
           <p className="hidden md:block text-xs text-muted-foreground tracking-widest uppercase">
-            AI Pre-Production Intelligence
+            Generative Cinematic Intelligence
           </p>
         </div>
       </header>

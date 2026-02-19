@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { SceneData, StoryboardVariation } from '@/lib/types';
 import { MOCK_STORYBOARD } from '@/lib/mock-data';
-import { Camera, Loader2 } from 'lucide-react';
+import { Camera, Loader2, Palette } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
@@ -16,6 +16,7 @@ export default function DirectorPanel({ scenes, initialScene }: DirectorPanelPro
   const [selectedScene, setSelectedScene] = useState<SceneData | null>(initialScene || null);
   const [variations, setVariations] = useState<StoryboardVariation[] | null>(null);
   const [loading, setLoading] = useState(false);
+  const [expandedCard, setExpandedCard] = useState<number | null>(null);
   const { toast } = useToast();
 
   const generateStoryboard = async () => {
@@ -29,7 +30,6 @@ export default function DirectorPanel({ scenes, initialScene }: DirectorPanelPro
       if (data?.variations) {
         setVariations(data.variations);
       } else {
-        // Fallback to mock
         setVariations(MOCK_STORYBOARD);
       }
     } catch (err: any) {
@@ -49,7 +49,7 @@ export default function DirectorPanel({ scenes, initialScene }: DirectorPanelPro
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <h2 className="text-2xl font-display font-bold text-gradient-gold">Director Mode</h2>
+      <h2 className="text-2xl font-display font-bold text-gradient-gold">Director Mode 2.0</h2>
 
       <div className="flex flex-col sm:flex-row gap-4">
         <Select
@@ -95,15 +95,28 @@ export default function DirectorPanel({ scenes, initialScene }: DirectorPanelPro
       {!loading && variations && (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {variations.map((v, i) => (
-            <div key={i} className="storyboard-frame p-5 space-y-3" style={{ animationDelay: `${i * 0.1}s` }}>
+            <div
+              key={i}
+              className={`storyboard-frame p-5 space-y-3 cursor-pointer transition-all duration-300 ${expandedCard === i ? 'lg:col-span-2 row-span-2' : ''}`}
+              style={{ animationDelay: `${i * 0.1}s` }}
+              onClick={() => setExpandedCard(expandedCard === i ? null : i)}
+            >
               <div className="flex items-center justify-between">
                 <h3 className="font-display font-semibold text-primary">{v.angle}</h3>
-                <span className="text-[10px] text-muted-foreground border border-border px-2 py-0.5 rounded-full">
-                  {v.lens}
-                </span>
+                <div className="flex gap-1.5">
+                  <span className="text-[10px] text-muted-foreground border border-border px-2 py-0.5 rounded-full">
+                    {v.lens}
+                  </span>
+                  {v.color_grading && (
+                    <span className="text-[10px] text-primary border border-primary/30 bg-primary/10 px-2 py-0.5 rounded-full flex items-center gap-1">
+                      <Palette className="h-2.5 w-2.5" />
+                      {v.color_grading}
+                    </span>
+                  )}
+                </div>
               </div>
               <p className="text-sm text-foreground/80 leading-relaxed">{v.prompt}</p>
-              <div className="grid grid-cols-2 gap-2 text-[11px]">
+              <div className={`grid gap-2 text-[11px] ${expandedCard === i ? 'grid-cols-3' : 'grid-cols-2'}`}>
                 <div>
                   <span className="text-muted-foreground">Camera:</span>
                   <p className="text-foreground/70">{v.camera}</p>

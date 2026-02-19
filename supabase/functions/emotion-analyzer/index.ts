@@ -35,11 +35,19 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: "You are an emotion analyst for cinema. Analyze each scene's emotional content and classify emotions. Use the extract_emotions tool.",
+            content: `You are a cinematic emotion analyst and audience psychology expert. Analyze each scene's emotional content with advanced modeling. For each scene provide:
+- Core emotion scores (joy, sadness, anger, fear, surprise, tension) on 0-10
+- Overall intensity
+- The single dominant emotion name
+- Emotional shift from the previous scene (-5 to +5, first scene is 0)
+- Audience engagement probability (0-100): likelihood the audience stays captivated
+- Pacing score (1-10): how well the scene contributes to narrative pacing
+
+Use the extract_emotions tool.`,
           },
           {
             role: "user",
-            content: `Analyze emotions for each scene:\n\n${sceneSummaries}`,
+            content: `Analyze emotions with audience psychology modeling for each scene:\n\n${sceneSummaries}`,
           },
         ],
         tools: [
@@ -47,7 +55,7 @@ serve(async (req) => {
             type: "function",
             function: {
               name: "extract_emotions",
-              description: "Extract emotion scores for each scene",
+              description: "Extract advanced emotion scores with audience modeling for each scene",
               parameters: {
                 type: "object",
                 properties: {
@@ -64,8 +72,12 @@ serve(async (req) => {
                         surprise: { type: "number", description: "0-10" },
                         tension: { type: "number", description: "0-10" },
                         overall_intensity: { type: "number", description: "0-10" },
+                        dominant_emotion: { type: "string", description: "Single dominant emotion name" },
+                        emotional_shift_from_previous: { type: "number", description: "-5 to +5, first scene is 0" },
+                        audience_engagement_probability: { type: "number", description: "0-100 likelihood audience stays captivated" },
+                        pacing_score: { type: "number", description: "1-10 pacing contribution" },
                       },
-                      required: ["scene_number", "joy", "sadness", "anger", "fear", "surprise", "tension", "overall_intensity"],
+                      required: ["scene_number", "joy", "sadness", "anger", "fear", "surprise", "tension", "overall_intensity", "dominant_emotion", "emotional_shift_from_previous", "audience_engagement_probability", "pacing_score"],
                       additionalProperties: false,
                     },
                   },

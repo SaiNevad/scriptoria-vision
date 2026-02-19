@@ -31,11 +31,22 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: `You are a world-class cinematographer and storyboard artist. Given a scene description, create 6 detailed cinematic visual prompt variations. Each variation should describe a different camera angle/treatment: Wide Shot, Close-up, Low Angle, Top Angle, Day Lighting, Night Lighting. Use the generate_storyboard tool.`,
+            content: `You are a world-class cinematographer, colorist, and storyboard artist with deep knowledge of film-grade production. Given a scene description, create 6 detailed cinematic visual prompt variations. Each variation should describe a different camera angle/treatment: Wide Shot, Close-up, Low Angle, Top Angle, Day Lighting, Night Lighting.
+
+For each variation provide:
+- A detailed visual prompt
+- Specific camera lens (e.g. 24mm, 35mm, 50mm, 85mm, 135mm)
+- Camera movement style
+- Professional lighting setup
+- Film-grade color grading style (e.g. teal-orange, bleach bypass, warm amber)
+- Emotional mood
+- Detailed composition notes
+
+Use the generate_storyboard tool.`,
           },
           {
             role: "user",
-            content: `Create 6 cinematic storyboard variations for this scene:\n\nLocation: ${scene.location}\nTime: ${scene.time_of_day}\nCharacters: ${scene.characters?.join(", ")}\nDescription: ${scene.description}`,
+            content: `Create 6 cinematic storyboard variations with professional cinematography for this scene:\n\nLocation: ${scene.location}\nTime: ${scene.time_of_day}\nCharacters: ${scene.characters?.join(", ")}\nDescription: ${scene.description}`,
           },
         ],
         tools: [
@@ -43,7 +54,7 @@ serve(async (req) => {
             type: "function",
             function: {
               name: "generate_storyboard",
-              description: "Generate 6 cinematic storyboard prompt variations",
+              description: "Generate 6 cinematic storyboard prompt variations with professional cinematography",
               parameters: {
                 type: "object",
                 properties: {
@@ -55,12 +66,13 @@ serve(async (req) => {
                         angle: { type: "string", description: "Wide Shot, Close-up, Low Angle, Top Angle, Day Lighting, or Night Lighting" },
                         prompt: { type: "string", description: "Detailed visual prompt describing the shot" },
                         camera: { type: "string", description: "Camera movement type" },
-                        lens: { type: "string", description: "Lens suggestion" },
-                        lighting: { type: "string", description: "Lighting setup" },
+                        lens: { type: "string", description: "Specific lens (e.g. 35mm Prime, 85mm f/1.4)" },
+                        lighting: { type: "string", description: "Professional lighting setup" },
                         mood: { type: "string", description: "Emotional mood" },
-                        composition: { type: "string", description: "Composition notes" },
+                        composition: { type: "string", description: "Detailed composition notes" },
+                        color_grading: { type: "string", description: "Film-grade color grading style (e.g. teal-orange, bleach bypass, warm amber, desaturated noir)" },
                       },
-                      required: ["angle", "prompt", "camera", "lens", "lighting", "mood", "composition"],
+                      required: ["angle", "prompt", "camera", "lens", "lighting", "mood", "composition", "color_grading"],
                       additionalProperties: false,
                     },
                   },

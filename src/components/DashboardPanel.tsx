@@ -1,4 +1,4 @@
-import { Film, Users, Zap, MapPin, Moon, TrendingUp } from 'lucide-react';
+import { Film, Users, Zap, MapPin, Moon, TrendingUp, Shield, Sliders } from 'lucide-react';
 import { AnalysisResult } from '@/lib/types';
 
 interface DashboardPanelProps {
@@ -21,17 +21,23 @@ export default function DashboardPanel({ analysis, onNavigate }: DashboardPanelP
   ];
 
   const panels = [
-    { id: 'scenes', title: 'Scene Analysis', desc: 'Detailed breakdown of every scene with intensity metrics' },
-    { id: 'emotions', title: 'Emotion Arc', desc: 'Emotional journey visualization across the screenplay' },
+    { id: 'scenes', title: 'Scene Analysis', desc: 'Detailed breakdown with cinematic intelligence & market fit scores' },
+    { id: 'emotions', title: 'Emotion Arc', desc: 'Audience psychology modeling with engagement predictions' },
     { id: 'budget', title: 'Budget Simulation', desc: 'AI-estimated production costs across budget tiers' },
-    { id: 'director', title: 'Director Mode', desc: 'Generate cinematic storyboard prompts for any scene' },
+    { id: 'risk', title: 'Risk Advisor', desc: 'AI-driven production risk assessment with hidden cost analysis' },
+    { id: 'director', title: 'Director Mode', desc: 'Professional cinematography prompts with lens & color grading' },
+    { id: 'whatif', title: 'What-If Engine', desc: 'Simulate narrative & market adjustments with AI predictions' },
   ];
+
+  // AI insight badges
+  const intervalCandidates = analysis.scenes.filter(s => s.interval_candidate).length;
+  const heroMoments = analysis.scenes.filter(s => s.hero_elevation_moment).length;
 
   return (
     <div className="space-y-8 animate-fade-in">
       <div>
         <h2 className="text-3xl font-display font-bold text-gradient-gold mb-2">Analysis Complete</h2>
-        <p className="text-muted-foreground">Your screenplay has been analyzed. Explore the results below.</p>
+        <p className="text-muted-foreground">Your screenplay has been analyzed with cinematic intelligence.</p>
       </div>
 
       {/* Metrics Grid */}
@@ -45,8 +51,24 @@ export default function DashboardPanel({ analysis, onNavigate }: DashboardPanelP
         ))}
       </div>
 
+      {/* AI Insight Badges */}
+      {(intervalCandidates > 0 || heroMoments > 0) && (
+        <div className="flex flex-wrap gap-3">
+          {intervalCandidates > 0 && (
+            <span className="px-3 py-1.5 rounded-full text-xs font-medium bg-primary/15 text-primary border border-primary/30">
+              🎬 {intervalCandidates} Interval Candidate{intervalCandidates > 1 ? 's' : ''}
+            </span>
+          )}
+          {heroMoments > 0 && (
+            <span className="px-3 py-1.5 rounded-full text-xs font-medium bg-intensity-high/15 text-intensity-high border border-intensity-high/30">
+              ⚡ {heroMoments} Hero Elevation Moment{heroMoments > 1 ? 's' : ''}
+            </span>
+          )}
+        </div>
+      )}
+
       {/* Quick Nav */}
-      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
         {panels.map(({ id, title, desc }) => (
           <button
             key={id}

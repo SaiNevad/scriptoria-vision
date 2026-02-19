@@ -6,6 +6,8 @@ import SceneAnalysisPanel from '@/components/SceneAnalysisPanel';
 import EmotionGraphPanel from '@/components/EmotionGraphPanel';
 import BudgetPanel from '@/components/BudgetPanel';
 import DirectorPanel from '@/components/DirectorPanel';
+import ProductionRiskPanel from '@/components/ProductionRiskPanel';
+import WhatIfPanel from '@/components/WhatIfPanel';
 import { AnalysisResult, SceneData } from '@/lib/types';
 import { MOCK_ANALYSIS } from '@/lib/mock-data';
 import { supabase } from '@/integrations/supabase/client';
@@ -28,7 +30,7 @@ const Index = () => {
       if (error) throw error;
 
       if (data?.scenes && data.scenes.length > 0) {
-        // We got real AI data — also try emotion analysis
+        // We got real AI data — also try emotion analysis and risk analysis
         let emotions = data.emotions;
         if (!emotions || emotions.length === 0) {
           try {
@@ -39,6 +41,19 @@ const Index = () => {
           } catch {
             // fallback to mock emotions
           }
+        }
+
+        // Try production risk analysis in parallel
+        let productionRisk = undefined;
+        try {
+          const riskResp = await supabase.functions.invoke('production-risk-advisor', {
+            body: { scenes: data.scenes },
+          });
+          if (riskResp.data?.overall_risk_score !== undefined) {
+            productionRisk = riskResp.data;
+          }
+        } catch {
+          // risk analysis is optional
         }
 
         const scenes: SceneData[] = data.scenes;
@@ -60,6 +75,7 @@ const Index = () => {
           emotions: emotions || MOCK_ANALYSIS.emotions,
           budget,
           summary,
+          productionRisk,
         });
       } else {
         // Fallback to mock
@@ -97,7 +113,15 @@ const Index = () => {
           {activeTab === 'scenes' && <SceneAnalysisPanel scenes={analysis.scenes} onSelectScene={handleSelectScene} />}
           {activeTab === 'emotions' && <EmotionGraphPanel emotions={analysis.emotions} />}
           {activeTab === 'budget' && <BudgetPanel scenes={analysis.scenes} initialBudget={analysis.budget} />}
+          {activeTab === 'risk' && (
+            <ProductionRiskPanel
+              scenes={analysis.scenes}
+              initialRisk={analysis.productionRisk}
+              onRiskLoaded={(risk) => setAnalysis(prev => prev ? { ...prev, productionRisk: risk } : prev)}
+            />
+          )}
           {activeTab === 'director' && <DirectorPanel scenes={analysis.scenes} initialScene={directorScene} />}
+          {activeTab === 'whatif' && <WhatIfPanel scenes={analysis.scenes} emotions={analysis.emotions} />}
         </>
       )}
     </ScriptoriaLayout>
